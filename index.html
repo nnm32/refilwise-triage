@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RefillWise | Clinical Refill Triage Demo</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f6f8fb;
+      color: #172033;
+      padding: 40px;
+    }
+
+    .app {
+      max-width: 1100px;
+      margin: auto;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: white;
+      border-radius: 28px;
+      padding: 40px;
+      margin-bottom: 28px;
+      box-shadow: 0 20px 50px rgba(37, 99, 235, 0.25);
+    }
+
+    .hero h1 {
+      font-size: 52px;
+      line-height: 1;
+      margin: 0 0 16px;
+    }
+
+    .hero p {
+      font-size: 19px;
+      line-height: 1.5;
+      max-width: 850px;
+      margin: 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 14px 35px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e5e7eb;
+    }
+
+    h2, h3 {
+      margin-top: 0;
+    }
+
+    .rule {
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .rule strong {
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .rule span {
+      color: #667085;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .request {
+      border: 1px solid #e5e7eb;
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: 1fr 180px;
+      gap: 16px;
+      background: #ffffff;
+    }
+
+    .patient {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .med {
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .tag {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .critical {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .caution {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .routine {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .fact {
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 10px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .fact small {
+      display: block;
+      color: #667085;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    ul {
+      margin-bottom: 0;
+      color: #475467;
+      line-height: 1.5;
+    }
+
+    .recommendation {
+      border-radius: 18px;
+      padding: 14px;
+      font-weight: 800;
+      text-align: center;
+      align-self: start;
+    }
+
+    .approve {
+      background: #dcfce7;
+      color: #14532d;
+    }
+
+    .review {
+      background: #fef3c7;
+      color: #78350f;
+    }
+
+    .urgent {
+      background: #fee2e2;
+      color: #7f1d1d;
+    }
+
+    .follow {
+      font-size: 13px;
+      color: #667085;
+      margin-top: 10px;
+      line-height: 1.4;
+      text-align: left;
+    }
+
+    .disclaimer {
+      margin-top: 24px;
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 18px;
+      padding: 16px;
+      color: #667085;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 850px) {
+      body {
+        padding: 20px;
+      }
+
+      .grid,
+      .request,
+      .facts {
+        grid-template-columns: 1fr;
+      }
+
+      .hero h1 {
+        font-size: 38px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <section class="hero">
+      <h1>RefillWise</h1>
+      <p>
+        A clinician-controlled refill triage concept that turns outpatient refill requests into decision-ready work.
+        It reviews medication tier, refill timing pattern, and last visit status, then explains why a refill may be ready to approve, needs review, or needs patient follow-up.
+      </p>
+    </section>
+
+    <div class="grid">
+      <aside class="card">
+        <h2>Sample Rules</h2>
+
+        <div class="rule">
+          <strong>Medication tier</strong>
+          <span>Health systems define which medications are critical, caution-level, or routine.</span>
+        </div>
+
+        <div class="rule">
+          <strong>Last visit</strong>
+          <span>Requests are flagged when the patient has not been seen within the clinic’s preferred window.</span>
+        </div>
+
+        <div class="rule">
+          <strong>Refill timing</strong>
+          <span>Repeated early or late refills are surfaced as patterns, not judgments.</span>
+        </div>
+
+        <div class="rule">
+          <strong>Follow-up loop</strong>
+          <span>Requests that cannot be cleanly approved generate a suggested nurse call, physician review, or portal message.</span>
+        </div>
+
+        <div class="rule">
+          <strong>Final approval</strong>
+          <span>The physician remains the final decision-maker.</span>
+        </div>
+      </aside>
+
+      <main class="card">
+        <h2>Today’s Refill Queue</h2>
+
+        <div id="queue"></div>
+      </main>
+    </div>
+
+    <div class="disclaimer">
+      <strong>Conceptual demo only.</strong>
+      This prototype uses fake sample data. It does not provide medical advice, approve prescriptions, deny prescriptions, access patient records, or replace clinician judgment.
+    </div>
+  </div>
+
+  <script>
+    const refillRequests = [
+      {
+        patient: "Maya R.",
+        medication: "Buprenorphine-naloxone 8 mg/2 mg film",
+        tier: "Critical tier",
+        tagClass: "critical",
+        lastVisit: "7 months ago",
+        refillTiming: "Early twice in last 3 fills",
+        context: "Controlled medication",
+        recommendation: "Needs physician review",
+        recClass: "urgent",
+        followUp: "Suggested next step: nurse call or physician portal message before refill decision.",
+        reasons: [
+          "High-risk medication tier",
+          "Repeated early refill pattern",
+          "Last visit outside preferred monitoring window"
+        ]
+      },
+      {
+        patient: "Anthony J.",
+        medication: "Atorvastatin 40 mg tablet",
+        tier: "Routine tier",
+        tagClass: "routine",
+        lastVisit: "4 months ago",
+        refillTiming: "Consistent timing",
+        context: "Stable maintenance medication",
+        recommendation: "Ready to approve",
+        recClass: "approve",
+        followUp: "Suggested next step: batch approve if clinician agrees.",
+        reasons: [
+          "Routine medication tier",
+          "Recent visit documented",
+          "Refill pattern is consistent"
+        ]
+      },
+      {
+        patient: "Rosa M.",
+        medication: "Insulin glargine 18 units nightly",
+        tier: "Critical tier",
+        tagClass: "critical",
+        lastVisit: "3 months ago",
+        refillTiming: "Late refill pattern",
+        context: "Diabetes medication",
+        recommendation: "Review and contact",
+        recClass: "review",
+        followUp: "Suggested next step: approve short bridge and ask care team to assess access, dose use, and glucose supplies.",
+        reasons: [
+          "Critical medication tier",
+          "Late refill pattern may suggest access or adherence friction",
+          "Recent visit supports bridge consideration"
+        ]
+      },
+      {
+        patient: "Daniel S.",
+        medication: "Lisinopril 20 mg tablet",
+        tier: "Caution tier",
+        tagClass: "caution",
+        lastVisit: "14 months ago",
+        refillTiming: "Consistent timing",
+        context: "Monitoring-dependent medication",
+        recommendation: "Needs review",
+        recClass: "review",
+        followUp: "Suggested next step: request visit or labs based on clinic protocol.",
+        reasons: [
+          "Monitoring-dependent medication",
+          "Last visit is overdue",
+          "Refill timing alone is not enough for routine approval"
+        ]
+      },
+      {
+        patient: "Elaine K.",
+        medication: "Levothyroxine 75 mcg tablet",
+        tier: "Caution tier",
+        tagClass: "caution",
+        lastVisit: "5 months ago",
+        refillTiming: "Consistent timing",
+        context: "Recent TSH in range",
+        recommendation: "Ready to approve",
+        recClass: "approve",
+        followUp: "Suggested next step: approve if clinician agrees with monitoring interval.",
+        reasons: [
+          "Monitoring data available",
+          "Visit within preferred window",
+          "Refill pattern is consistent"
+        ]
+      }
+    ];
+
+    const queue = document.getElementById("queue");
+
+    queue.innerHTML = refillRequests.map(item => `
+      <section class="request">
+        <div>
+          <div class="patient">${item.patient}</div>
+          <span class="tag ${item.tagClass}">${item.tier}</span>
+          <div class="med">${item.medication}</div>
+
+          <div class="facts">
+            <div class="fact">
+              <small>Last visit</small>
+              <strong>${item.lastVisit}</strong>
+            </div>
+            <div class="fact">
+              <small>Refill timing</small>
+              <strong>${item.refillTiming}</strong>
+            </div>
+            <div class="fact">
+              <small>Context</small>
+              <strong>${item.context}</strong>
+            </div>
+          </div>
+
+          <ul>
+            ${item.reasons.map(reason => `<li>${reason}</li>`).join("")}
+          </ul>
+        </div>
+
+        <div>
+          <div class="recommendation ${item.recClass}">
+            ${item.recommendation}
+          </div>
+          <div class="follow">
+            ${item.followUp}
+          </div>
+        </div>
+      </section>
+    `).join("");
+  </script>
+</body>
+</html>
